@@ -1,0 +1,29 @@
+name: Rebase Pull Request
+
+on:
+  pull_request_target:
+    types: [labeled]
+
+jobs:
+  rebase:
+    if: github.event.label.name == 'rebase'
+    name: Rebase PR
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - name: Rebase branch
+        env:
+          # Use PAT if you need CI checks to re-run on the rebased branch,
+          # otherwise secrets.GITHUB_TOKEN is sufficient.
+          GH_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN || secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Rebasing PR #${{ github.event.pull_request.number }}..."
+          
+          gh api \
+            --method PUT \
+            -H "Accept: application/vnd.github+json" \
+            "/repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/update-branch" \
+            -f update_method='rebase'
