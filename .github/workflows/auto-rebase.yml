@@ -1,11 +1,11 @@
 name: Auto Rebase PRs
 
 on:
-  # 1. Trigger when the label is first attached to a PR
+  # 1. Trigger when the 'rebase' label is first added to a PR
   pull_request:
     types: [labeled]
 
-  # 2. Trigger whenever 'main' gets new commits/merges
+  # 2. Trigger whenever 'main' is updated with new commits/merges
   push:
     branches:
       - main
@@ -49,6 +49,7 @@ jobs:
           echo "Finding all open PRs targeting 'main' with label 'rebase'..."
 
           prs=$(gh pr list \
+            -R "${{ github.repository }}" \
             --base main \
             --state open \
             --label "rebase" \
